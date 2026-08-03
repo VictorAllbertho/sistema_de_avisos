@@ -38,7 +38,8 @@
     "publish": {
       "provider": "github",
       "owner": "VictorAllbertho",
-      "repo": "sistema_de_avisos"
+      "repo": "sistema_de_avisos",
+      "releaseType": "release"
     },
     "win": {
       "target": [

@@ -204,6 +204,11 @@ então uma correção pequena costuma custar poucos MB em vez dos 90.
 > repositório privado seria preciso embutir um token do GitHub dentro do `.exe`, e qualquer
 > pessoa que instalasse conseguiria extraí-lo.
 
+> **`releaseType: release` no `build.publish` não é detalhe.** O padrão do electron-builder é
+> criar a Release como **rascunho**, e rascunho é invisível para o `electron-updater` — o
+> build passa, os arquivos sobem, e nenhum app instalado enxerga a atualização. Sem essa
+> linha, a cadeia de atualização quebra em silêncio.
+
 O destino das atualizações fica em `build.publish` no `package.json` — hoje aponta para
 `VictorAllbertho/sistema_de_avisos`. Esse valor é gravado dentro do executável no momento do
 build, então **trocar o repositório exige gerar um instalador novo**.
