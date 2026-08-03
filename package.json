@@ -1,0 +1,65 @@
+{
+  "name": "sistema-de-avisos",
+  "productName": "Sistema de Avisos",
+  "version": "1.0.0",
+  "description": "Agenda com sistema de avisos para Windows: alertas na tela, recorrência RRULE e antecipação automática em fins de semana e feriados.",
+  "main": "src/main/main.js",
+  "author": "Victor <vallbertho@gmail.com>",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node testes/recorrencia.test.js && node testes/armazenamento.test.js",
+    "icone": "node ferramentas/gerar-icone.js",
+    "dist": "electron-builder --win --publish never",
+    "publicar": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2",
+    "rrule": "^2.8.1"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.vallbertho.sistemadeavisos",
+    "productName": "Sistema de Avisos",
+    "copyright": "Copyright © 2026 Victor",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "VictorAllbertho",
+      "repo": "sistema_de_avisos"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "SistemaDeAvisos-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sistema de Avisos",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

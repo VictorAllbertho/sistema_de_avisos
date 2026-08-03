@@ -1,0 +1,472 @@
+/* Sistema de Avisos — tema escuro único (o tema claro ficou para uma versão futura). */
+
+:root {
+  --fundo: #0f1420;
+  --superficie: #171d2b;
+  --superficie-2: #1f2637;
+  --superficie-3: #273047;
+  --borda: #2a3346;
+  --texto: #e6ebf5;
+  --texto-fraco: #8b97ad;
+  --texto-apagado: #5d6981;
+  --destaque: #3b82f6;
+  --destaque-escuro: #1d4ed8;
+  --perigo: #ef4444;
+  --sucesso: #22c55e;
+  --alerta: #f59e0b;
+  --raio: 10px;
+  --sombra: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  user-select: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* --------------------------------------------------------------- estrutura */
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+  flex-shrink: 0;
+}
+
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.marca .sino { font-size: 20px; }
+.versao { color: var(--texto-apagado); font-size: 12px; font-weight: 400; }
+
+.abas { display: flex; gap: 4px; margin-left: auto; }
+
+.aba {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 7px 15px;
+  border-radius: var(--raio);
+  color: var(--texto-fraco);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.aba:hover { background: var(--superficie-2); color: var(--texto); }
+.aba.ativa { background: var(--destaque); color: #fff; }
+
+.conteudo { flex: 1; overflow-y: auto; padding: 22px; }
+.painel { display: none; max-width: 900px; margin: 0 auto; }
+.painel.ativo { display: block; }
+
+/* ------------------------------------------------------------------ faixas */
+
+.faixa-atualizacao {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px;
+  background: linear-gradient(90deg, #14532d, #166534);
+  border-bottom: 1px solid #22c55e33;
+  flex-shrink: 0;
+}
+.faixa-atualizacao.visivel { display: flex; }
+.faixa-atualizacao .texto { flex: 1; font-size: 13px; }
+
+/* ------------------------------------------------------------------ botões */
+
+.botao {
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+  padding: 8px 16px;
+  border-radius: var(--raio);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.botao:hover { background: var(--superficie-3); }
+.botao.primario { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+.botao.primario:hover { background: var(--destaque-escuro); }
+.botao.perigo { color: var(--perigo); border-color: #ef444455; }
+.botao.perigo:hover { background: #ef444422; }
+.botao.pequeno { padding: 5px 10px; font-size: 12px; }
+.botao:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ------------------------------------------------------------------ agenda */
+
+.titulo-painel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.titulo-painel h2 { margin: 0; font-size: 18px; font-weight: 600; }
+
+.grupo-dia { margin-bottom: 22px; }
+
+.cabecalho-dia {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--borda);
+}
+.cabecalho-dia .dia { font-weight: 600; font-size: 15px; }
+.cabecalho-dia .relativo { color: var(--texto-apagado); font-size: 12px; }
+.cabecalho-dia .feriado { color: var(--alerta); font-size: 12px; margin-left: auto; }
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--destaque);
+  border-radius: var(--raio);
+  margin-bottom: 8px;
+}
+.item .emoji { font-size: 20px; line-height: 1.3; }
+.item .corpo { flex: 1; min-width: 0; }
+.item .titulo { font-weight: 500; }
+.item .desc { color: var(--texto-fraco); font-size: 13px; margin-top: 2px; }
+.item .hora { font-variant-numeric: tabular-nums; color: var(--texto-fraco); font-size: 13px; }
+.item .etiqueta {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 20px;
+  background: var(--superficie-3);
+  color: var(--texto-fraco);
+  margin-left: 6px;
+}
+
+/* A legenda do ajuste é o que dá transparência ao cálculo de datas. */
+.ajuste {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--alerta);
+  margin-top: 4px;
+}
+.ajuste .riscado { text-decoration: line-through; color: var(--texto-apagado); }
+
+/* -------------------------------------------------------------- calendário */
+
+.barra-mes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.barra-mes .nome-mes { font-size: 16px; font-weight: 600; min-width: 190px; text-align: center; }
+
+.grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.grade .rotulo {
+  text-align: center;
+  font-size: 11px;
+  color: var(--texto-apagado);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-bottom: 4px;
+}
+.celula {
+  min-height: 78px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 6px;
+}
+.celula.vazia { background: transparent; border-color: transparent; }
+.celula.fim-de-semana { background: var(--fundo); }
+.celula.feriado { border-color: #f59e0b55; }
+.celula.hoje { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque); }
+.celula .numero { font-size: 12px; color: var(--texto-fraco); font-variant-numeric: tabular-nums; }
+.celula.hoje .numero { color: var(--destaque); font-weight: 600; }
+.celula .nome-feriado {
+  font-size: 9px;
+  color: var(--alerta);
+  line-height: 1.2;
+  margin-top: 1px;
+  overflow: hidden;
+}
+.ponto {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  margin-top: 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ponto .bolinha { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* ------------------------------------------------------------ meus avisos */
+
+.cartao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--destaque);
+  border-radius: var(--raio);
+  margin-bottom: 10px;
+}
+.cartao.inativo { opacity: 0.5; }
+.cartao .info { flex: 1; min-width: 0; }
+.cartao .nome { font-weight: 500; }
+.cartao .regra { color: var(--texto-fraco); font-size: 13px; margin-top: 2px; }
+.cartao .proxima { color: var(--texto-apagado); font-size: 12px; margin-top: 3px; }
+.cartao .acoes { display: flex; gap: 6px; flex-shrink: 0; }
+
+.interruptor { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+.interruptor input { opacity: 0; width: 0; height: 0; }
+.interruptor .trilho {
+  position: absolute;
+  inset: 0;
+  background: var(--superficie-3);
+  border-radius: 21px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.interruptor .trilho::before {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  left: 3px;
+  top: 3px;
+  background: var(--texto-fraco);
+  border-radius: 50%;
+  transition: transform 0.15s, background 0.15s;
+}
+.interruptor input:checked + .trilho { background: var(--destaque); }
+.interruptor input:checked + .trilho::before { transform: translateX(17px); background: #fff; }
+
+/* ------------------------------------------------------------ formulários */
+
+.campo { margin-bottom: 14px; }
+.campo label {
+  display: block;
+  font-size: 12px;
+  color: var(--texto-fraco);
+  margin-bottom: 5px;
+}
+.campo input[type="text"],
+.campo input[type="date"],
+.campo input[type="time"],
+.campo input[type="number"],
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 8px 11px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  outline: none;
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--destaque); }
+.campo textarea { resize: vertical; min-height: 62px; }
+.linha { display: flex; gap: 12px; }
+.linha > * { flex: 1; }
+
+.escolhas { display: flex; flex-wrap: wrap; gap: 6px; }
+.escolha {
+  padding: 6px 12px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.escolha.marcada { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+
+.cores { display: flex; gap: 8px; flex-wrap: wrap; }
+.cor {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.cor.marcada { border-color: var(--texto); }
+
+.emojis { display: flex; gap: 6px; flex-wrap: wrap; }
+.emoji-opcao {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.emoji-opcao.marcada { border-color: var(--destaque); background: var(--superficie-3); }
+
+/* --------------------------------------------------------------- modal */
+
+.fundo-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 50;
+  padding: 24px;
+  overflow-y: auto;
+}
+.fundo-modal.aberto { display: block; }
+
+.modal {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+.modal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--borda);
+}
+.modal header h3 { margin: 0; font-size: 16px; }
+.modal .miolo { padding: 20px; }
+.modal footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: 1px solid var(--borda);
+  background: var(--superficie-2);
+}
+
+.secao { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borda); }
+.secao:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.secao h4 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--texto-apagado);
+}
+
+/* A pré-visualização é a peça que evita o usuário descobrir a regra errada um mês depois. */
+.previsao {
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 12px 14px;
+}
+.previsao .frase { font-weight: 500; margin-bottom: 8px; }
+.previsao .frase .rotulo { color: var(--texto-apagado); font-weight: 400; }
+.previsao ul { margin: 0; padding: 0; list-style: none; }
+.previsao li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.previsao li .marcador { color: var(--texto-apagado); }
+.previsao .erro { color: var(--perigo); font-size: 13px; }
+
+.dica {
+  font-size: 12px;
+  color: var(--texto-apagado);
+  margin-top: 5px;
+}
+.aviso-regra {
+  display: flex;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #f59e0b18;
+  border: 1px solid #f59e0b44;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #fbbf24;
+  margin-top: 8px;
+}
+
+/* ------------------------------------------------------------ configurações */
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--borda);
+}
+.opcao:last-child { border-bottom: none; }
+.opcao .texto { flex: 1; }
+.opcao .texto .nome { font-weight: 500; }
+.opcao .texto .sub { color: var(--texto-apagado); font-size: 12px; margin-top: 2px; }
+
+.lista-feriados { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.etiqueta-feriado {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.etiqueta-feriado button {
+  background: none;
+  border: none;
+  color: var(--texto-apagado);
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+.etiqueta-feriado button:hover { color: var(--perigo); }
+
+.caminho {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: var(--texto-apagado);
+  word-break: break-all;
+}
+
+/* ------------------------------------------------------------------- vazio */
+
+.vazio {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--texto-apagado);
+}
+.vazio .icone { font-size: 42px; margin-bottom: 12px; opacity: 0.5; }
+.vazio p { margin: 0 0 16px; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--superficie-3); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #34405c; }

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Sistema de Avisos</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="app">
+
+    <div class="faixa-atualizacao" id="faixaAtualizacao">
+      <span>✨</span>
+      <span class="texto" id="textoAtualizacao"></span>
+      <button class="botao pequeno" id="btnAtualizar">Reiniciar e atualizar</button>
+    </div>
+
+    <header class="cabecalho">
+      <div class="marca">
+        <span class="sino">🔔</span>
+        <span>Sistema de Avisos</span>
+        <span class="versao" id="versao"></span>
+      </div>
+      <nav class="abas">
+        <button class="aba ativa" data-painel="agenda">Agenda</button>
+        <button class="aba" data-painel="calendario">Calendário</button>
+        <button class="aba" data-painel="avisos">Meus avisos</button>
+        <button class="aba" data-painel="config">Configurações</button>
+      </nav>
+    </header>
+
+    <main class="conteudo">
+
+      <!-- ------------------------------------------------------- agenda -->
+      <section class="painel ativo" id="painel-agenda">
+        <div class="titulo-painel">
+          <h2>Próximos avisos</h2>
+          <select id="janelaAgenda" style="width:auto;padding:6px 10px;background:var(--superficie-2);border:1px solid var(--borda);border-radius:8px">
+            <option value="30">Próximos 30 dias</option>
+            <option value="60" selected>Próximos 60 dias</option>
+            <option value="90">Próximos 90 dias</option>
+            <option value="365">Próximo ano</option>
+          </select>
+        </div>
+        <div id="listaAgenda"></div>
+      </section>
+
+      <!-- --------------------------------------------------- calendário -->
+      <section class="painel" id="painel-calendario">
+        <div class="barra-mes">
+          <button class="botao pequeno" id="mesAnterior">←</button>
+          <span class="nome-mes" id="nomeMes"></span>
+          <button class="botao pequeno" id="mesSeguinte">→</button>
+          <button class="botao pequeno" id="mesHoje">Hoje</button>
+        </div>
+        <div class="grade" id="gradeCalendario"></div>
+      </section>
+
+      <!-- ---------------------------------------------------- meus avisos -->
+      <section class="painel" id="painel-avisos">
+        <div class="titulo-painel">
+          <h2>Meus avisos</h2>
+          <button class="botao primario" id="btnNovo">+ Novo aviso</button>
+        </div>
+        <div id="listaAvisos"></div>
+      </section>
+
+      <!-- -------------------------------------------------- configurações -->
+      <section class="painel" id="painel-config">
+        <div class="titulo-painel"><h2>Configurações</h2></div>
+
+        <div class="secao">
+          <h4>Comportamento</h4>
+
+          <div class="opcao">
+            <div class="texto">
+              <div class="nome">Iniciar junto com o Windows</div>
+              <div class="sub">O app sobe direto para a bandeja, ao lado do relógio. Sem isso ele não avisa nada enquanto estiver fechado.</div>
+            </div>
+            <label class="interruptor">
+              <input type="checkbox" id="cfgIniciar"><span class="trilho"></span>
+            </label>
+          </div>
+
+          <div class="opcao">
+            <div class="texto">
+              <div class="nome">Buscar atualizações automaticamente</div>
+              <div class="sub">Uma única consulta ao GitHub perguntando qual é a última versão. Nenhum dado seu sai do computador.</div>
+            </div>
+            <label class="interruptor">
+              <input type="checkbox" id="cfgAtualizar"><span class="trilho"></span>
+            </label>
+          </div>
+
+          <div class="opcao">
+            <div class="texto">
+              <div class="nome">Quarta-feira de cinzas conta como dia útil</div>
+              <div class="sub">Os bancos abrem só à tarde. Ligado, o aviso não é deslocado e a tela mostra um alerta sobre o meio expediente.</div>
+            </div>
+            <label class="interruptor">
+              <input type="checkbox" id="cfgCinzas"><span class="trilho"></span>
+            </label>
+          </div>
+
+          <div class="opcao">
+            <div class="texto">
+              <div class="nome">Recuperar avisos perdidos de até</div>
+              <div class="sub">Se o PC ficou desligado, avisos mais antigos que isto são ignorados em vez de despejados na tela de uma vez.</div>
+            </div>
+            <select id="cfgTolerancia" style="width:110px;padding:7px 10px;background:var(--fundo);border:1px solid var(--borda);border-radius:8px">
+              <option value="1">1 dia</option>
+              <option value="3">3 dias</option>
+              <option value="7">7 dias</option>
+              <option value="30">30 dias</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="secao">
+          <h4>Padrões para avisos novos</h4>
+          <div class="linha">
+            <div class="campo">
+              <label>Calendário</label>
+              <select id="cfgCalendario">
+                <option value="bancario">Bancário — inclui Carnaval e Corpus Christi</option>
+                <option value="civil">Civil — só feriados nacionais de lei</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Quando cair em fim de semana</label>
+              <select id="cfgFimDeSemana">
+                <option value="antecipar">Antecipar para sexta-feira</option>
+                <option value="adiar">Adiar para segunda-feira</option>
+                <option value="manter">Manter no dia exato</option>
+              </select>
+            </div>
+          </div>
+          <div class="dica">Cada aviso pode usar uma regra diferente. Isto só define o que vem preenchido ao criar um novo.</div>
+        </div>
+
+        <div class="secao">
+          <h4>Feriados municipais</h4>
+          <div class="sub" style="color:var(--texto-apagado);font-size:12px;margin-bottom:8px">
+            Os feriados nacionais já são calculados sozinhos, inclusive Carnaval, Páscoa e Corpus Christi. Adicione aqui apenas os da sua cidade.
+          </div>
+          <div class="linha" style="align-items:flex-end">
+            <div class="campo" style="margin-bottom:0">
+              <label>Data</label>
+              <input type="date" id="novoFeriado">
+            </div>
+            <button class="botao" id="btnAddFeriado" style="flex:0 0 auto">Adicionar</button>
+          </div>
+          <div class="lista-feriados" id="listaFeriados"></div>
+        </div>
+
+        <div class="secao">
+          <h4>Dados</h4>
+          <div class="opcao">
+            <div class="texto">
+              <div class="nome">Onde seus avisos ficam guardados</div>
+              <div class="caminho" id="caminhoDados"></div>
+            </div>
+            <button class="botao pequeno" id="btnAbrirPasta">Abrir pasta</button>
+          </div>
+          <div class="dica">
+            Tudo fica neste arquivo, no seu computador. Desinstalar o programa não apaga seus avisos.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ------------------------------------------------------ modal do aviso -->
+  <div class="fundo-modal" id="modal">
+    <div class="modal">
+      <header>
+        <h3 id="tituloModal">Novo aviso</h3>
+        <button class="botao pequeno" id="btnFecharModal">✕</button>
+      </header>
+
+      <div class="miolo">
+        <div class="secao">
+          <div class="campo">
+            <label>Título</label>
+            <input type="text" id="fTitulo" placeholder="Ex.: Pagar aluguel" maxlength="120">
+          </div>
+          <div class="campo">
+            <label>Descrição (opcional)</label>
+            <textarea id="fDescricao" placeholder="Ex.: Boleto chega no e-mail do banco" maxlength="500"></textarea>
+          </div>
+          <div class="linha">
+            <div class="campo">
+              <label>Categoria (opcional)</label>
+              <input type="text" id="fCategoria" placeholder="Ex.: Financeiro" maxlength="40">
+            </div>
+            <div class="campo">
+              <label>Horário</label>
+              <input type="time" id="fHora" value="09:00">
+            </div>
+          </div>
+          <div class="campo">
+            <label>Ícone</label>
+            <div class="emojis" id="fEmojis"></div>
+          </div>
+          <div class="campo">
+            <label>Cor</label>
+            <div class="cores" id="fCores"></div>
+          </div>
+        </div>
+
+        <div class="secao">
+          <h4>Quando avisar</h4>
+          <div class="linha">
+            <div class="campo">
+              <label>A partir de</label>
+              <input type="date" id="fDataInicio">
+            </div>
+            <div class="campo">
+              <label>Repetição</label>
+              <select id="fTipo">
+                <option value="unico">Uma única vez</option>
+                <option value="diario">Todos os dias</option>
+                <option value="diasUteis">De segunda a sexta</option>
+                <option value="semanal">Semanal (escolher os dias)</option>
+                <option value="mensal">Todo mês, num dia fixo</option>
+                <option value="ultimoDia">Todo mês, no último dia</option>
+                <option value="nEsimo">Todo mês, numa posição (ex.: 2ª terça)</option>
+                <option value="anual">Todo ano, na mesma data</option>
+                <option value="personalizado">Avançado (RRULE)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="campo" id="grupoSemanal" hidden>
+            <label>Dias da semana</label>
+            <div class="escolhas" id="fDiasSemana"></div>
+          </div>
+
+          <div class="linha" id="grupoMensal" hidden>
+            <div class="campo">
+              <label>Dia do mês</label>
+              <input type="number" id="fDiaDoMes" min="1" max="31" value="10">
+            </div>
+            <div class="campo">
+              <label>Repetir a cada</label>
+              <select id="fIntervaloMes">
+                <option value="1">Todo mês</option>
+                <option value="2">A cada 2 meses</option>
+                <option value="3">A cada 3 meses (trimestral)</option>
+                <option value="6">A cada 6 meses (semestral)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="aviso-regra" id="avisoDia31" hidden>
+            <span>⚠️</span>
+            <span>Pela especificação de calendário (RFC 5545), <b>dia 29, 30 ou 31 pula os meses que não têm esse dia</b> — dia 31 não avisa em fevereiro, abril, junho, setembro nem novembro. Se você quer o fim de todo mês, use a opção <b>“Todo mês, no último dia”</b>.</span>
+          </div>
+
+          <div class="linha" id="grupoNEsimo" hidden>
+            <div class="campo">
+              <label>Posição</label>
+              <select id="fOrdem">
+                <option value="1">Primeira</option>
+                <option value="2">Segunda</option>
+                <option value="3">Terceira</option>
+                <option value="4">Quarta</option>
+                <option value="-1">Última</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Dia da semana</label>
+              <select id="fDiaSemanaNEsimo">
+                <option value="1">Segunda-feira</option>
+                <option value="2">Terça-feira</option>
+                <option value="3">Quarta-feira</option>
+                <option value="4">Quinta-feira</option>
+                <option value="5">Sexta-feira</option>
+                <option value="6">Sábado</option>
+                <option value="0">Domingo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="campo" id="grupoPersonalizado" hidden>
+            <label>Regra RRULE (RFC 5545)</label>
+            <input type="text" id="fRRule" placeholder="FREQ=MONTHLY;BYDAY=-1FR" spellcheck="false">
+            <div class="dica">Formato padrão de calendário. Ex.: <code>FREQ=MONTHLY;BYDAY=-1FR</code> = última sexta do mês.</div>
+          </div>
+
+          <div class="campo">
+            <label>Terminar</label>
+            <div class="linha">
+              <select id="fFimTipo">
+                <option value="nunca">Nunca</option>
+                <option value="data">Numa data</option>
+                <option value="contagem">Após N vezes</option>
+              </select>
+              <input type="date" id="fFimData" hidden>
+              <input type="number" id="fFimContagem" min="1" value="12" hidden>
+            </div>
+          </div>
+        </div>
+
+        <div class="secao">
+          <h4>Fins de semana e feriados</h4>
+          <div class="linha">
+            <div class="campo">
+              <label>Calendário</label>
+              <select id="fCalendario">
+                <option value="bancario">Bancário — inclui Carnaval e Corpus Christi</option>
+                <option value="civil">Civil — só feriados nacionais de lei</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Se cair em fim de semana</label>
+              <select id="fFimDeSemana">
+                <option value="antecipar">Antecipar para sexta</option>
+                <option value="adiar">Adiar para segunda</option>
+                <option value="manter">Manter no dia</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Se cair em feriado</label>
+              <select id="fFeriado">
+                <option value="antecipar">Antecipar</option>
+                <option value="adiar">Adiar</option>
+                <option value="manter">Manter no dia</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="secao">
+          <h4>Confira antes de salvar</h4>
+          <div class="previsao" id="previsao"></div>
+        </div>
+      </div>
+
+      <footer>
+        <button class="botao perigo" id="btnExcluir" hidden>Excluir</button>
+        <div style="flex:1"></div>
+        <button class="botao" id="btnCancelar">Cancelar</button>
+        <button class="botao primario" id="btnSalvar">Salvar aviso</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

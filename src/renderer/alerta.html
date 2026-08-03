@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Aviso</title>
+  <link rel="stylesheet" href="alerta.css">
+</head>
+<body>
+  <div class="quadro">
+    <div class="faixa" id="faixa"></div>
+
+    <div class="topo">
+      <span class="rotulo" id="rotuloTopo">Aviso</span>
+      <button class="fechar" id="btnFechar" title="Fechar sem concluir">✕</button>
+    </div>
+
+    <div class="miolo" id="miolo"></div>
+
+    <div class="rodape" id="rodape"></div>
+  </div>
+
+  <script src="alerta.js"></script>
+</body>
+</html>

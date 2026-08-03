@@ -1,0 +1,43 @@
+name: Publicar release
+
+# Empurre uma tag para lançar uma versão:
+#   1. suba o "version" no package.json  (ex.: 1.0.0 -> 1.0.1)
+#   2. git commit -am "v1.0.1"
+#   3. git tag v1.0.1 && git push --tags
+#
+# O Actions builda numa máquina Windows e publica a Release com latest.yml, o .exe e o
+# .exe.blockmap. Os apps instalados acham sozinhos na próxima checagem.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Preparar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Rodar os testes do motor de datas
+        run: npm test
+
+      - name: Construir e publicar o instalador
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
